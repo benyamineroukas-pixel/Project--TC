@@ -13,13 +13,14 @@ Plateforme interne de recrutement : demande du manager → offre d'emploi → ca
 
 ## Lancer le projet
 
-Trois façons, de la plus rapide à la plus complète.
+Trois façons, de la plus rapide à la plus complète, plus une option pour l'IA.
 
 | Option | Ce qui tourne sur votre machine | Quand l'utiliser |
 |---|---|---|
 | **A — Frontend seul** | le frontend ; l'API est celle déployée sur Render | tester ou développer l'interface |
 | **B — Tout en local** | PostgreSQL + API + frontend | développer le backend, travailler hors ligne |
 | **C — Backend avec Docker** | PostgreSQL + API dans des conteneurs | ne pas installer Python ni PostgreSQL |
+| **D — Recherche CV par l'IA** | B + le service IA local (`agentic-ai/doxa_bridge`) | utiliser la page CV Search |
 
 ### Prérequis
 
@@ -125,6 +126,26 @@ docker compose exec -T api python scripts/seed_dev.py
 
 L'API écoute sur le port `API_PORT` du fichier `.env` (8000 par défaut) et PostgreSQL sur `DB_PORT` (5433 par défaut). Brancher ensuite le frontend comme à l'étape B.3, avec `VITE_API_BASE_URL=http://localhost:<API_PORT>`. Arrêter : `docker compose down` (les données sont conservées dans un volume).
 
+### D — Recherche dans les CV par l'IA (optionnel)
+
+La page **CV Search** (DRH, recruteur) interroge le moteur de l'équipe IA par l'intermédiaire d'un petit service local. Le service IA tourne sur votre machine (option B) ; il ne tourne pas sur Render. Guide complet : [agentic-ai/doxa_bridge/README.md](agentic-ai/doxa_bridge/README.md).
+
+```bash
+# 1. Service IA (dépendances de l'équipe IA : PyTorch, sentence-transformers… ~2 Go)
+cd agentic-ai
+python3 -m venv .venv-ai && source .venv-ai/bin/activate
+pip install -r agentic-ai_equipe3_TC/requirements.txt
+export DOXA_AI_SERVICE_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+echo "$DOXA_AI_SERVICE_TOKEN"        # à recopier dans backend/.env (AI_SERVICE_TOKEN)
+python doxa_bridge/cv_search_service.py --port 8100
+
+# 2. backend/.env, puis redémarrer l'API
+AI_SERVICE_URL=http://127.0.0.1:8100
+AI_SERVICE_TOKEN=<la même valeur que DOXA_AI_SERVICE_TOKEN>
+```
+
+Le fichier `agentic-ai/agentic-ai_equipe3_TC/.env` de l'équipe IA doit contenir la clé du LLM (`ETIC_API_KEY`, `QWEN_MODEL`, `QWEN_BASE_URL`). Sans service IA, la page affiche « service not reachable » (HTTP 503), et le reste de l'application fonctionne normalement.
+
 ---
 
 ## Commandes utiles
@@ -147,6 +168,7 @@ Tests backend : créer une fois une base dédiée (`createdb doxa_test`), puis d
 | `relation "users" does not exist` | schéma non chargé | relancer la commande `psql … -f backend/tests/schema_from_erd.sql` |
 | Connexion impossible avec un compte de démo | base vide | lancer `python -m scripts.seed_dev` (et `seed_demo_data`) |
 | Le port 5173 est déjà utilisé | un autre `npm run dev` tourne | l'arrêter, ou lire dans le terminal le port proposé par Vite |
+| CV Search : « service not reachable » (503) | service IA arrêté, ou `AI_SERVICE_URL`/`AI_SERVICE_TOKEN` absents de `backend/.env` | suivre l'option D |
 | Téléchargement d'un CV : `FILE_MISSING` | fichier perdu par le disque éphémère de Render | redéposer le document ; correction prévue côté stockage |
 
 ---

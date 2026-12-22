@@ -131,6 +131,7 @@ Visibilité des candidatures : la DRH et le recruteur voient tout ; le manager, 
 | 59 | `POST` | `/api/v1/applications/{application_id}/match-assessments` | Enregistrer un résultat de matching IA (recruteur ou assistant IA avec son jeton) |
 | 60 | `GET` | `/api/v1/applications/{application_id}/match-assessments` | Historique des scores de matching (DRH, recruteur, manager demandeur) |
 | 61 | `GET` | `/api/v1/job-postings/{posting_id}/match-ranking` | Classement indicatif des candidatures par dernier score IA |
+| 61b | `POST` | `/api/v1/cv-search` | 🟡 Rechercher des profils dans les CV en langage naturel (DRH, recruteur) |
 | 62 | `POST` | `/api/v1/interviews` | Planifier un entretien et désigner les évaluateurs (évaluateur interne) |
 | 63 | `GET` | `/api/v1/interviews` | Lister les entretiens visibles (calendrier) |
 | 64 | `GET` | `/api/v1/interviews/{interview_id}` | Consulter un entretien |
@@ -1141,6 +1142,34 @@ Crée toujours une nouvelle ligne (historique). Sans criteria_snapshot, le backe
 - Réponse `200` : `Ranking`
 - Erreurs documentées : 401, 403, 404, 422
 
+
+---
+
+## Module `cv_search` 🟡
+
+Fonctionnalité « retrieve info CV » de l'équipe IA (moteur `agentic-ai/agentic-ai_equipe3_TC/retrive_info_cv.py`, exposé par `agentic-ai/doxa_bridge/`). Proposée le 2026-12-22, à valider par le Frontend et l'IA (ADR-019).
+
+### `POST /api/v1/cv-search`
+
+**Rechercher des profils dans les CV en langage naturel (DRH, recruteur)**
+
+La recherche porte uniquement sur les documents de type `CV` du périmètre de l'utilisateur (même règle que `GET /documents`), éventuellement limités aux candidatures d'une offre. Le backend fait d'abord indexer par le service IA les CV qu'il ne connaît pas encore (20 au plus par requête), puis rattache chaque résultat à son candidat et à sa candidature. Chaque recherche est tracée dans l'audit (`cv_search.performed`). Résultat **indicatif** : aucun statut n'est modifié. CANDIDATE, EMPLOYEE, MANAGER et évaluateurs : 403.
+
+- Authentification : oui (Bearer) · rôles `HR`, `RECRUITER`
+- Corps (`application/json`) : `CvSearchRequest`
+
+| Champ | Type | Requis | Contraintes |
+|---|---|---|---|
+| `query` | string | oui | 3 à 500 caractères |
+| `job_posting_id` | string (uuid) \| null | non | offre visible par l'utilisateur, sinon 404 |
+| `verify` | boolean | non | défaut `true` : vérification stricte de chaque critère par le LLM (plus lent) |
+| `limit` | integer | non | 1 à 30, défaut 10 |
+
+- Réponse `200` : `CvSearchResult` — `query`, `criteria[]`, `exclusions[]`, `required_entities[]`, `verified`, `scanned_documents`, `indexed_now`, `pending_index`, `unreadable_documents`, `preselected`, `verification_errors`, `scoring_version`, `advisory_notice`, `items[]`
+- `items[]` (`CvSearchItem`) : `rank`, `document_id`, `file_name`, `candidate_id`, `candidate_name`, `application_id`, `application_status`, `job_posting_id`, `job_title`, `similarity` (0-1), `rerank_score`, `verified_count`, `criteria_count`, `all_criteria_proven`, `evidence[]`
+- `evidence[]` (`CvEvidence`) : `criterion`, `matched_statement`, `matched_quote`, `similarity`, `verified` (null sans vérification), `proof_quote`
+- Erreurs : 401, 403, 404, 422 (`VALIDATION_ERROR`, `AI_QUERY_NOT_UNDERSTOOD`), 503 (`AI_SERVICE_UNAVAILABLE`)
+- Conserver un résultat : `POST /applications/{id}/match-assessments` (recruteur), sans nouvelle table.
 
 ---
 

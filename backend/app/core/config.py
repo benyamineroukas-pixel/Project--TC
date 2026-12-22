@@ -21,6 +21,11 @@ class Settings(BaseSettings):
 
     cors_origins: str = ""
 
+    # Service IA « recherche dans les CV » (agentic-ai/doxa_bridge). Vide = fonctionnalité désactivée (503).
+    ai_service_url: str = ""
+    ai_service_token: str = ""  # secret partagé backend <-> service IA, jamais exposé au frontend
+    ai_service_timeout_seconds: int = 180
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

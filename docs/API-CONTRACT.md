@@ -570,6 +570,16 @@ Module backend : `audit` (🟡 ADR-017).
 |---|---|---|---|
 | GET | `/audit-logs` | HR | Filtres `entity_type`, `entity_id`, `actor_user_id`, `action`, `from`, `to` |
 
+### 5.12 Recherche dans les CV (IA « retrieve info CV ») — 🟡 proposé
+
+Module backend : `cv_search` (+ client `app/integrations/ai/`). Implémenté le 2026-12-22 (tests `backend/tests/integration/test_cv_search.py`) ; 🟡 à valider par le Frontend et l'IA, et ❓ ADR-019 à valider par le binôme. Détail des champs : [backend/API.md](../backend/API.md#module-cv_search-).
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| POST | `/cv-search` | HR, RECRUITER | Recherche en langage naturel dans les CV du périmètre ; preuves citées par critère ; résultat indicatif |
+
+Règles : seuls les documents `CV` visibles par l'utilisateur sont envoyés au service IA ; un identifiant renvoyé hors périmètre est ignoré ; la recherche est tracée dans l'audit (`cv_search.performed`) ; aucun statut n'est modifié ; pas de nouvelle table (l'index du service IA vit hors de la base). Un résultat peut être conservé via `POST /applications/{id}/match-assessments`.
+
 ---
 
 ## 6. Format des erreurs
@@ -624,6 +634,8 @@ Toutes les erreurs ([ADR-014](ARCHITECTURE-DECISIONS.md#adr-014--format-derreur-
 | `LOCATION_REQUIRED` (soumission d'une demande sans lieu) | 422 |
 | `FILE_TOO_LARGE` | 413 |
 | `UNSUPPORTED_FILE_TYPE` | 415 |
+| `AI_QUERY_NOT_UNDERSTOOD` (🟡 recherche CV : aucun critère compris) | 422 |
+| `AI_SERVICE_UNAVAILABLE` (🟡 service IA non configuré ou injoignable) | 503 |
 | `INTERNAL_ERROR` | 500 |
 
 ---

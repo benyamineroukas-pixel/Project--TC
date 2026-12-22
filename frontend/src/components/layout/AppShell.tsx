@@ -6,6 +6,7 @@ import {
   Calendar,
   ClipboardCheck,
   ClipboardList,
+  FileSearch,
   FileText,
   Filter,
   FolderOpen,
@@ -51,6 +52,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/candidates', label: 'Candidates', icon: Users, roles: ['HR', 'RECRUITER', 'INTERNAL_EVALUATOR', 'OPERATIONAL_EVALUATOR'] },
   { to: '/evaluations', label: 'My Evaluations', icon: PenLine, roles: ['OPERATIONAL_EVALUATOR'] },
   { to: '/matching', label: 'AI Matching', icon: Sparkles, roles: ['RECRUITER'] },
+  { to: '/cv-search', label: 'CV Search', icon: FileSearch, roles: ['HR', 'RECRUITER'] },
   { to: '/preprocessing', label: 'Preprocessing', icon: Filter, roles: ['RECRUITER'] },
   {
     to: '/interviews',

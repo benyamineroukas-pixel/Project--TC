@@ -277,22 +277,3 @@ Approbations : exactement une DRH et une du manager auteur de la demande **par t
 **Conséquences.** PRD §4 et hypothèse 1 mis à jour (v1.4) ; ERD : `USER_ROLES` marquée comme remplacée. Les **noms** des rôles ne changent pas avec cette décision : l'écart entre le PRD (`EVALUATION_COORDINATOR`, `EVALUATOR`) et le code (`INTERNAL_EVALUATOR`, `OPERATIONAL_EVALUATOR`, plus `EMPLOYEE`) reste ❓ ouvert.
 
 **Statut.** ✅ Acceptée.
-
----
-
-## ADR-019 — Recherche dans les CV : le backend appelle le service IA
-
-**Contexte.** L'équipe IA a livré un moteur RAG (`agentic-ai/agentic-ai_equipe3_TC/retrive_info_cv.py`) : il extrait des faits cités de chaque CV avec un LLM, les vectorise, puis vérifie strictement chaque critère. Ce moteur demande des modèles lourds (sentence-transformers, PyTorch) et une clé LLM, ce qui est impossible à installer dans l'API sur Render. L'ADR-013 prévoit que l'IA appelle l'API avec le JWT de l'utilisateur.
-
-**Décision (🟡 proposée, 2026-12-22).**
-- Le moteur tourne dans un **service séparé** (`agentic-ai/doxa_bridge/cv_search_service.py`, bibliothèque standard + dépendances déjà listées par l'équipe IA). Il réutilise les fonctions de l'équipe IA **sans modifier leurs fichiers**.
-- Le **backend** expose `POST /api/v1/cv-search` et appelle ce service avec un **jeton de service** (`AI_SERVICE_TOKEN`), via `app/integrations/ai/` (urllib, aucune dépendance ajoutée).
-- Le backend décide du périmètre : il n'envoie que les identifiants (et, pour indexation, le contenu) des CV visibles par l'utilisateur. Le service IA ne lit **jamais** la base ni le stockage, et ne reçoit ni email ni téléphone issus de la base.
-- L'index (texte, faits, vecteurs) est indexé par `documents.id` et stocké **hors de la base et du dépôt** (`~/.doxa/cv_index.pkl`, droits 600). Aucune table ajoutée ; un résultat se conserve dans `application_match_assessments`.
-
-**Raisons.** Une seule autorité pour les droits (le backend) ; pas d'appels circulaires ; l'API reste légère sur Render ; le schéma de la base ne change pas.
-
-**Conséquences / écarts.** S'écarte de l'ADR-013 (le service IA n'agit pas avec le JWT de l'utilisateur). ❓ Le service IA doit être hébergé à part (machine avec ≥ 2 Go de RAM). ❓ Le LLM externe reçoit le texte des CV (emails et téléphones masqués par l'équipe IA, mais pas le nom) : à valider (RGPD / consentement). Sans `AI_SERVICE_URL`, l'endpoint répond 503.
-
-**Statut.** 🟡 Proposée, à valider par le binôme Backend et l'équipe IA.
-

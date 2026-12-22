@@ -4,8 +4,6 @@
 > **Statut** : les endpoints décrits ici existent et sont testés (pytest et Bruno), **sur une base de test locale**. Le branchement sur la base officielle reste à faire.
 > **Principe non négociable** : le score IA est **indicatif**. Il ne présélectionne, ne rejette et n'embauche **jamais** personne. Ces actions restent humaines et passent par des endpoints distincts, réservés au recruteur, à la DRH et au manager.
 
-> **Mise à jour 2026-12-22 (🟡)** : la recherche dans les CV (« retrieve info CV ») suit un autre schéma, où le backend appelle le service IA. Voir [ADR-019](../docs/ARCHITECTURE-DECISIONS.md) et [agentic-ai/doxa_bridge/README.md](../agentic-ai/doxa_bridge/README.md).
-
 Sommaire :
 
 - A. [Architecture](#a-architecture)

@@ -63,13 +63,6 @@ class BusinessRuleViolation(AppError):
     code = "BUSINESS_RULE_VIOLATION"
 
 
-class ServiceUnavailable(AppError):
-    """Dépendance externe (ex. service IA) absente ou en erreur."""
-
-    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
-    code = "SERVICE_UNAVAILABLE"
-
-
 def _body(code: str, message: str, details: Any = None) -> dict:
     body: dict[str, Any] = {"code": code, "message": message}
     if details is not None:
@@ -95,7 +88,6 @@ def error_responses(*codes: int) -> dict[int | str, dict[str, Any]]:
         404: "Ressource introuvable",
         409: "Conflit : doublon ou transition de workflow impossible",
         422: "Données invalides ou règle métier non respectée",
-        503: "Service externe indisponible (ex. service IA)",
     }
     return {c: {"description": descriptions[c], **ERROR_SCHEMA} for c in codes}
 

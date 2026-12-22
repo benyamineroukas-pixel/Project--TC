@@ -35,7 +35,6 @@ import { RecruiterPostingsListPage } from '@/features/recruiter/postings/Recruit
 import { PostingEditorPage } from '@/features/recruiter/postings/PostingEditorPage';
 import { RecruiterCandidatesPage } from '@/features/recruiter/candidates/RecruiterCandidatesPage';
 import { MatchingPage } from '@/features/recruiter/matching/MatchingPage';
-import { CvSearchPage } from '@/features/cv-search/CvSearchPage';
 import { PreprocessingPage } from '@/features/recruiter/preprocessing/PreprocessingPage';
 import { CoordinatorDashboard } from '@/features/coordinator/dashboard/CoordinatorDashboard';
 import { WorkflowPage } from '@/features/coordinator/workflow/WorkflowPage';
@@ -130,11 +129,6 @@ export const router = createBrowserRouter([
                 element: <CreateRequestPage />,
               },
             ],
-          },
-          {
-            // CV search (Agentic AI "retrieve info CV"): same roles as POST /cv-search
-            element: <RoleGuard allowedRoles={['HR', 'RECRUITER']} />,
-            children: [{ path: '/cv-search', element: <CvSearchPage /> }],
           },
           {
             element: <RoleGuard allowedRoles={['RECRUITER']} />,

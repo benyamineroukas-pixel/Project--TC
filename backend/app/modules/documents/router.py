@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
 from fastapi.responses import FileResponse
 
 from app.core.deps import CurrentUser, SessionDep, require_roles
@@ -9,7 +9,6 @@ from app.core.enums import DocumentType, Role
 from app.core.errors import error_responses
 from app.core.pagination import Page, PageDep, page_response
 from app.db.models import User
-from app.modules.cv_search.service import push_to_index as push_cv_to_index
 from app.modules.documents import service
 from app.modules.documents.schemas import DocumentRead
 
@@ -26,19 +25,14 @@ E = error_responses
              responses=E(400, 401, 403, 404, 422))
 def upload_document(
     session: SessionDep,
-    background: BackgroundTasks,
     actor: RecruiterOrHR,
     candidate_id: Annotated[uuid.UUID, Form()],
     document_type: Annotated[DocumentType, Form()],
     file: Annotated[UploadFile, File(description="Fichier à déposer")],
     application_id: Annotated[uuid.UUID | None, Form()] = None,
 ):
-    doc = service.upload(session, actor, candidate_id, document_type, application_id,
-                         file.filename or "document", file.file)
-    if doc.document_type == DocumentType.CV:
-        # Après le commit : indexation anticipée par le service IA (sans effet si non configuré).
-        background.add_task(push_cv_to_index, doc.id, doc.file_name, doc.storage_key)
-    return doc
+    return service.upload(session, actor, candidate_id, document_type, application_id,
+                          file.filename or "document", file.file)
 
 
 @router.get("", response_model=Page[DocumentRead], summary="Rechercher des documents (dans son périmètre)",

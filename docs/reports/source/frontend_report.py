@@ -70,7 +70,6 @@ def d_tree() -> str:
         (2, "features/", True),
         (3, "auth · dashboard · notifications · common", False),
         (3, "manager · hr · recruiter · coordinator · evaluator · candidate", False),
-        (3, "cv-search (recherche IA dans les CV)", False),
         (2, "types/ api.ts · auth.ts · domain.ts · enums.ts", False),
         (2, "styles/ tokens.css · index.css", False),
     ]
@@ -112,8 +111,8 @@ def d_workspaces() -> str:
     spaces = [
         ("Manager", ["Dashboard", "Requests (+ création)", "Job Postings (AHP)", "Decisions"], SKY, SKY_INK),
         ("DRH (HR)", ["Dashboard · Requests", "Job Postings · Applications", "Candidates · Interviews",
-                      "Decisions · CV Search", "Administration (4)"], LIME_SOFT, "#1f4313"),
-        ("Recruteur", ["Dashboard · Assignments", "Job Postings · Candidates", "AI Matching · CV Search",
+                      "Decisions", "Administration (4)"], LIME_SOFT, "#1f4313"),
+        ("Recruteur", ["Dashboard · Assignments", "Job Postings · Candidates", "AI Matching",
                        "Preprocessing · Interviews"], AMBER, AMBER_INK),
         ("Coordinateur", ["Dashboard", "Workflow (kanban)", "Operations", "Candidates"], "#eef0ff", "#2f3a8f"),
         ("Évaluateur", ["Dashboard", "Assigned Evaluations", "Candidates", "My Evaluations (+ formulaire)"],
@@ -224,7 +223,7 @@ def d_build() -> str:
     b.append(arrow(206, 91, 236, 91))
     b.append(group(470, 20, 414, 210, "Production (npm run build)", fill="#fbfcfa"))
     b.append(box(490, 56, 176, 70, "tsc -b + vite build", ["vérification de types", "bundle optimisé"]))
-    b.append(box(690, 56, 174, 70, "dist/ statique", ["index.html + JS + CSS", "683 ko (180 ko gzip)"],
+    b.append(box(690, 56, 174, 70, "dist/ statique", ["index.html + JS + CSS", "672 ko (178 ko gzip)"],
                  fill=LIME_SOFT, ink="#1f4313"))
     b.append(box(490, 146, 374, 66, "Hébergement statique (à choisir)", ["VITE_API_BASE_URL = URL Render · origine "
                                                                         "ajoutée à CORS_ORIGINS de l'API"],
@@ -272,10 +271,10 @@ hébergé sur Render</b>. Aucune donnée n'est lue ailleurs que dans l'API : le 
 parle jamais à la base de données.</p>
 <div class="kpis">
   <div class="kpi"><b>7</b><span>rôles, 6 espaces de travail</span></div>
-  <div class="kpi"><b>47</b><span>pages (écrans)</span></div>
-  <div class="kpi"><b>88</b><span>fichiers TS/TSX · ≈ 12 100 lignes</span></div>
+  <div class="kpi"><b>46</b><span>pages (écrans)</span></div>
+  <div class="kpi"><b>86</b><span>fichiers TS/TSX · ≈ 11 700 lignes</span></div>
   <div class="kpi"><b>5</b><span>dépendances d'exécution seulement</span></div>
-  <div class="kpi"><b>180 ko</b><span>JavaScript gzip (production)</span></div>
+  <div class="kpi"><b>178 ko</b><span>JavaScript gzip (production)</span></div>
 </div>"""
 
     s2 = "<h2>2. Technologies</h2>" + table(
@@ -326,8 +325,8 @@ puis un dossier par écran (<code>dashboard/</code>, <code>candidates/</code>, �
      "<code>/recruitment-requests</code>, <code>/job-postings</code>, <code>/decisions</code>"],
     ["DRH", "examen des demandes et offres, candidatures et décision, entretiens, administration (comptes, structures, employés, audit)",
      "<code>/…/review</code>, <code>/applications/{id}/decisions</code>, <code>/users</code>, <code>/audit-logs</code>"],
-    ["Recruteur", "demandes à traiter, éditeur d'offre et critères, candidats et documents, présélection, matching IA, recherche CV",
-     "<code>/job-postings</code>, <code>/candidates</code>, <code>/documents</code>, <code>/match-ranking</code>, <code>/cv-search</code>"],
+    ["Recruteur", "demandes à traiter, éditeur d'offre et critères, candidats et documents, présélection, matching IA",
+     "<code>/job-postings</code>, <code>/candidates</code>, <code>/documents</code>, <code>/match-ranking</code>"],
     ["Coordinateur", "kanban du processus d'évaluation, planification des entretiens et affectation des évaluateurs, rapports",
      "<code>/interviews</code>, <code>/interviews/{id}/evaluators</code>, <code>/evaluations</code>"],
     ["Évaluateur", "entretiens affectés, formulaire d'évaluation (notes par critère 1–5 + rapport), historique",
@@ -346,7 +345,6 @@ différente selon le rôle grâce au composant <code>ByRole</code> (ex. <code>/c
     ["/dashboard, /notifications", "tous les rôles connectés"],
     ["/requests, /postings, /decisions (+ détails)", "MANAGER, HR (et RECRUITER pour /postings)"],
     ["/assignments, /matching, /preprocessing", "RECRUITER"],
-    ["/cv-search", "HR, RECRUITER"],
     ["/workflow, /operations", "INTERNAL_EVALUATOR"],
     ["/assigned, /evaluations, /evaluations/:interviewId", "OPERATIONAL_EVALUATOR"],
     ["/applications, /admin/(users|structures|employees|audit)", "HR"],
@@ -400,9 +398,9 @@ plutôt qu'ouverts par un lien direct.</li>
 <h2>10. Performance</h2>
 """ + table(
         ["Mesure", "Valeur", "Commentaire"],
-        [["Bundle JavaScript", "683 ko (180 ko gzip)", "un seul fichier ; Vite signale le dépassement de 500 ko"],
-         ["Feuille de style", "34,6 ko (7 ko gzip)", "Tailwind 4 ne génère que les classes utilisées"],
-         ["Build de production", "≈ 0,9 s · 1 718 modules", "Vite 6 (esbuild + Rollup)"],
+        [["Bundle JavaScript", "672 ko (178 ko gzip)", "un seul fichier ; Vite signale le dépassement de 500 ko"],
+         ["Feuille de style", "34,4 ko (7 ko gzip)", "Tailwind 4 ne génère que les classes utilisées"],
+         ["Build de production", "≈ 0,9 s · 1 716 modules", "Vite 6 (esbuild + Rollup)"],
          ["Appels réseau", "cache 30 s, déduplication des requêtes identiques", "TanStack Query"],
          ["Latence API", "p95 &lt; 210 ms en lecture (Render)", "voir le rapport backend § 10"]],
         ["24%", "30%", "46%"]) + """

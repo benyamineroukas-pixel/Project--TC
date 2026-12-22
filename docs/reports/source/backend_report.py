@@ -13,21 +13,19 @@ def d_architecture() -> str:
     b.append(group(392, 28, 496, 330, "Render (hébergement cloud)", fill="#f3f9ec", stroke="#9ccf73", ink="#2d5a1e"))
     b.append(box(18, 150, 150, 92, "Navigateur", ["7 rôles métier", "HTTPS"]))
     b.append(box(200, 150, 160, 92, "Frontend DOXA", ["React 19 · TypeScript", "SPA (Vite 6)"], fill=GREY))
-    b.append(box(420, 66, 210, 120, "API FastAPI", ["Web Service Render", "uvicorn · Python 3.14", "/api/v1 · 96 routes",
+    b.append(box(420, 66, 210, 120, "API FastAPI", ["Web Service Render", "uvicorn · Python 3.14", "/api/v1 · 95 routes",
                                                     "JWT HS256 · Argon2"], fill="#ffffff", stroke=OBSIDIAN))
     b.append(box(680, 66, 186, 120, "PostgreSQL", ["base managée Render", "18 tables · UUID", "TIMESTAMPTZ (UTC)"],
                  fill=SKY, stroke="#7fb6d6", ink=SKY_INK))
     b.append(box(420, 232, 210, 92, "Stockage des fichiers", ["disque local (STORAGE_DIR)", "CV, lettres, diplômes"],
                  fill=AMBER, stroke="#e3c27a", ink=AMBER_INK, dashed=True))
     b.append(box(680, 232, 186, 92, "Dépôt GitHub", ["code source", "build + déploiement"], fill="#fff"))
-    b.append(box(200, 300, 160, 86, "Service IA « CV »", ["agentic-ai/doxa_bridge", "hors Render"], dashed=True))
     b.append(arrow(168, 196, 200, 196))
     b.append(arrow(360, 180, 420, 140, "HTTPS · JSON · JWT", lx=380, ly=128))
     b.append(arrow(630, 126, 680, 126, "SQL", ly=118))
     b.append(arrow(525, 186, 525, 232, "fichiers", lx=556, ly=214))
     b.append(arrow(680, 278, 632, 278, "déploie", dashed=True, ly=270))
-    b.append(arrow(420, 170, 362, 320, "HTTP + jeton de service", dashed=True, lx=330, ly=268))
-    return svg(900, 400, "".join(b))
+    return svg(900, 360, "".join(b))
 
 
 def d_layers() -> str:
@@ -62,7 +60,7 @@ def d_modules() -> str:
     cols = [
         ("Identité", ["auth", "users", "structures"], LIME_SOFT, "#1f4313"),
         ("Besoin & offre", ["recruitment_requests", "job_postings"], SKY, SKY_INK),
-        ("Candidatures", ["candidates", "documents", "applications", "matching", "cv_search"], AMBER, AMBER_INK),
+        ("Candidatures", ["candidates", "documents", "applications", "matching"], AMBER, AMBER_INK),
         ("Évaluation", ["interviews", "evaluations"], "#eef0ff", "#2f3a8f"),
         ("Décision", ["decisions", "employees"], ROSE, ROSE_INK),
     ]
@@ -354,23 +352,6 @@ def d_render() -> str:
     return svg(900, 250, "".join(b))
 
 
-def d_cv_search() -> str:
-    b = []
-    b.append(box(16, 30, 150, 70, "Page CV Search", ["DRH, recruteur"], fill=GREY))
-    b.append(box(220, 30, 200, 70, "POST /cv-search", ["périmètre (documents CV)", "audit cv_search.performed"],
-                 stroke=OBSIDIAN))
-    b.append(box(480, 30, 200, 70, "Service IA (pont)", ["index par documents.id", "~/.doxa/cv_index.pkl"],
-                 dashed=True))
-    b.append(box(730, 30, 150, 70, "LLM externe", ["faits cités", "vérification stricte"], fill=AMBER, ink=AMBER_INK))
-    b.append(arrow(166, 65, 220, 65, "JWT", ly=57))
-    b.append(arrow(420, 55, 480, 55, "ids autorisés", ly=47))
-    b.append(arrow(480, 80, 420, 80, "preuves", ly=95, dashed=True))
-    b.append(arrow(680, 65, 730, 65))
-    b.append(box(220, 130, 460, 40, "Aucune table ajoutée · le résultat peut être conservé dans "
-                 "application_match_assessments", (), fill=LIME_SOFT, ink="#1f4313", title_size=10.5))
-    return svg(900, 180, "".join(b))
-
-
 # ============================================================ contenu
 def build() -> str:
     cover = f"""
@@ -403,13 +384,13 @@ def build() -> str:
 <h2>1. Synthèse</h2>
 <p>Le backend DOXA est une <b>API REST</b> écrite en <b>Python avec FastAPI</b>. Il couvre les neuf étapes du
 processus de recrutement, de la demande du manager jusqu'à la décision d'embauche, pour <b>7 rôles</b>. Il est
-organisé en <b>monolithe modulaire</b> (16 modules métier) au-dessus d'une base <b>PostgreSQL</b> de 18 tables. L'API
+organisé en <b>monolithe modulaire</b> (15 modules métier) au-dessus d'une base <b>PostgreSQL</b> de 18 tables. L'API
 et la base sont <b>hébergées sur Render</b> (<code>https://project-tc.onrender.com</code>).</p>
 <div class="kpis">
-  <div class="kpi"><b>96</b><span>routes HTTP (/api/v1 + /health)</span></div>
+  <div class="kpi"><b>95</b><span>routes HTTP (/api/v1 + /health)</span></div>
   <div class="kpi"><b>18</b><span>tables PostgreSQL</span></div>
-  <div class="kpi"><b>16</b><span>modules métier</span></div>
-  <div class="kpi"><b>135</b><span>tests automatisés (tous verts)</span></div>
+  <div class="kpi"><b>15</b><span>modules métier</span></div>
+  <div class="kpi"><b>121</b><span>tests automatisés (tous verts)</span></div>
   <div class="kpi"><b>&lt; 210 ms</b><span>p95 en lecture sur Render</span></div>
 </div>
 <p>Principes directeurs : l'identité vient <b>uniquement du JWT</b> ; l'autorisation combine <b>rôle et lien avec la
@@ -446,14 +427,13 @@ contrôles transverses passent par des <b>dépendances FastAPI</b> (<code>Depend
 <h3>3.3 Carte des modules</h3>
 <p>Un module appelle le <b>service</b> d'un autre module, jamais ses tables. <code>audit</code> et
 <code>notifications</code> sont appelés et n'appellent personne ; ils ne font jamais de <code>commit</code>.</p>
-{figure(d_modules(), "Figure 3 — Les 16 modules regroupés par étape du processus.")}
+{figure(d_modules(), "Figure 3 — Les 15 modules regroupés par étape du processus.")}
 {table(["Dossier", "Contenu"], [
     ["<code>app/main.py</code>", "création de l'application, CORS, gestionnaires d'erreurs, <code>/health</code>"],
     ["<code>app/api/v1/router.py</code>", "assemblage des routeurs de modules sous <code>/api/v1</code>"],
     ["<code>app/core/</code>", "config, sécurité, dépendances, périmètres d'accès, erreurs, pagination, enums"],
     ["<code>app/db/</code>", "session SQLAlchemy et modèles de tables"],
     ["<code>app/modules/&lt;module&gt;/</code>", "router.py · schemas.py · service.py (+ storage.py pour documents)"],
-    ["<code>app/integrations/ai/</code>", "client HTTP du service IA (bibliothèque standard)"],
     ["<code>scripts/</code>", "jeux de données de démonstration fictifs (seed)"],
     ["<code>tests/</code>", "unit/, integration/, schema_from_erd.sql (schéma de test)"]], ["32%", "68%"])}"""
 
@@ -550,7 +530,7 @@ est écrit dans le journal d'audit avec l'ancien et le nouveau statut.</p>"""
         [["Préfixe", "<code>/api/v1</code>, URL en kebab-case au pluriel ; actions métier en <code>POST /ressource/{id}/action</code>"],
          ["Format d'erreur", "<code>{\"error\": {\"code\", \"message\", \"details\"}}</code> avec codes stables (ex. <code>INVALID_STATE</code>, <code>DUPLICATE_APPLICATION</code>)"],
          ["Codes HTTP", "400 requête · 401 non authentifié · 403 rôle insuffisant · 404 introuvable ou hors périmètre · "
-                        "409 doublon / transition · 422 validation / règle métier · 503 service externe (IA)"],
+                        "409 doublon / transition · 422 validation / règle métier"],
          ["Pagination", "<code>page</code> et <code>size</code> (100 max) ; réponse <code>{items, total, page, size}</code>"],
          ["Schémas", "<code>XxxCreate</code>, <code>XxxUpdate</code>, <code>XxxRead</code> ; champs inconnus refusés ; un modèle de table n'est jamais renvoyé"],
          ["Documentation", "OpenAPI automatique (<code>/docs</code>), référence <code>backend/API.md</code>, contrat <code>docs/API-CONTRACT.md</code>, collections Bruno"]],
@@ -558,7 +538,7 @@ est écrit dans le journal d'audit avec l'ancien et le nouveau statut.</p>"""
         ["Rôle", "Ce qu'il peut faire (résumé)"],
         [["MANAGER", "créer et suivre ses demandes ; voir les candidatures de ses offres ; noter ; approuver les décisions"],
          ["HR (DRH)", "examiner demandes et offres ; valider les poids AHP ; décider ; administrer les comptes ; lire l'audit"],
-         ["RECRUITER", "rédiger les offres ; gérer candidats, documents et candidatures ; présélectionner ; scores IA ; recherche CV"],
+         ["RECRUITER", "rédiger les offres ; gérer candidats, documents et candidatures ; présélectionner ; scores IA"],
          ["INTERNAL_EVALUATOR", "coordonner : planifier les entretiens, affecter les évaluateurs, suivre les rapports"],
          ["OPERATIONAL_EVALUATOR", "voir ses entretiens affectés ; rédiger son rapport ; noter les critères"],
          ["CANDIDATE / EMPLOYEE", "voir ses propres candidatures, entretiens et documents ; confirmer ou demander un report"]],
@@ -626,27 +606,29 @@ d'écriture d'environ 10 µs par action. Ils sont proposés à l'équipe BD (pro
 <ul>
 <li><b>Une opération métier complète = une transaction</b>, validée ou annulée par le service de premier niveau ; les
 services appelés (audit, notifications, users) ne font jamais de commit.</li>
-<li>Les emails et l'indexation IA sont déclenchés <b>après le commit</b> : un échec externe n'annule pas l'opération.</li>
+<li>Les emails sont déclenchés <b>après le commit</b> : un échec externe n'annule pas l'opération.</li>
 <li>Dépôt de fichier : si la base refuse l'écriture, le fichier est supprimé (pas de fichier orphelin).</li>
 <li>Doublons empêchés par contrainte unique sur les candidatures, évaluations et notes par critère (409).</li>
 <li>Proposé : en-tête <code>Idempotency-Key</code> pour les autres POST et verrou de ligne (<code>SELECT … FOR UPDATE</code>)
 lors de l'approbation d'une embauche, pour ne jamais dépasser le nombre de postes.</li>
 </ul>"""
 
-    s12 = f"""
+    s12 = """
 <h2>12. Intégration de l'IA</h2>
-<p>Deux fonctions IA sont reliées au backend, toujours <b>indicatives</b> :</p>
+<p>Le backend expose à l'équipe IA des endpoints de <b>matching</b>, toujours <b>indicatifs</b> : l'IA agit avec le
+JWT de l'utilisateur (ADR-013) et n'accède jamais directement à la base.</p>
 <ul>
-<li><b>Matching</b> : <code>POST /applications/{{id}}/match-assessments</code> enregistre un score 0–100 avec les critères
-figés et une explication (JSONB) ; <code>GET /job-postings/{{id}}/match-ranking</code> classe les candidatures.</li>
-<li><b>Recherche dans les CV</b> (« retrieve info CV ») : <code>POST /cv-search</code>, réservé à la DRH et au recruteur.
-Le backend n'envoie au service IA que les CV du périmètre de l'utilisateur ; le service ne lit jamais la base.</li>
-</ul>
-{figure(d_cv_search(), "Figure 10 — Recherche en langage naturel dans les CV (proposition ADR-019).")}"""
+<li><code>POST /applications/{id}/match-assessments</code> enregistre un score 0–100 avec les critères de l'offre
+figés (<code>criteria_snapshot</code>) et une explication (JSONB) ; chaque évaluation crée une nouvelle ligne
+(historique jamais écrasé).</li>
+<li><code>GET /applications/{id}/match-assessments</code> : historique (DRH, recruteur, manager demandeur).</li>
+<li><code>GET /job-postings/{id}/match-ranking</code> : classement indicatif des candidatures d'une offre.</li>
+<li>Le score ne modifie aucun statut : présélection, rejet et embauche restent des actions humaines.</li>
+</ul>"""
 
     s13 = "<h2>13. Tests et qualité</h2>" + table(
         ["Élément", "Détail"],
-        [["Suite automatisée", "<b>135 tests pytest, tous réussis</b> (13 s) : 5 fichiers unitaires, 9 fichiers d'intégration HTTP"],
+        [["Suite automatisée", "<b>121 tests pytest, tous réussis</b> (7 s) : 5 fichiers unitaires, 9 fichiers d'intégration HTTP"],
          ["Base de test", "PostgreSQL réelle et isolée (nom obligatoirement en <code>_test</code>), schéma recréé, une transaction annulée par test"],
          ["Couverture fonctionnelle", "cas nominal, validation, accès refusé (rôle et ressource), transitions interdites, pour chaque endpoint"],
          ["Collections d'API", "Bruno (<code>backend/bruno/</code>), sans secrets"],
@@ -661,7 +643,7 @@ Le backend n'envoie au service IA que les CV du périmètre de l'utilisateur ; l
 <li><b>Sécurité</b> : appliquer les actions critiques et élevées du § 9.3 avant toute ouverture à de vrais utilisateurs.</li>
 <li><b>Stockage</b> : passer les documents sur un stockage objet persistant.</li>
 <li><b>Montée en charge</b> : plusieurs workers uvicorn ou instance Render supérieure ; index proposés du § 10.2.</li>
-<li><b>IA</b> : héberger le service de recherche CV (≥ 2 Go de RAM) et valider l'envoi du texte des CV au LLM (RGPD).</li>
+<li><b>IA</b> : brancher les traitements de l'équipe IA sur les endpoints de matching et valider le traitement des CV (RGPD).</li>
 </ul>
 <p class="small">Sources : code du dépôt (<code>backend/</code>), <code>tests/schema_from_erd.sql</code>,
 <code>backend/AUDIT-PRODUCTION-READINESS.md</code>, <code>docs/</code>. Mesures réelles, effectuées le 22/12/2026.</p>"""

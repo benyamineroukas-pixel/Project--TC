@@ -4,11 +4,26 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import { requestsApi } from '@/features/manager/api/requestsApi';
-import type { SkillCreatePayload } from '@/features/manager/api/requestsApi';
+import {
+  CONTRACT_TYPE_OPTIONS,
+  REQUEST_REASON_OPTIONS,
+  SKILL_FAMILY_OPTIONS,
+  SKILL_KIND_OPTIONS,
+  URGENCY_OPTIONS,
+  skillKindToPayload,
+} from '@/types/enums';
+import type { ContractType, RequestReason, SkillFamily, SkillKind, Urgency } from '@/types/enums';
 import { ApiError } from '@/lib/api/client';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+
+/** Ligne du formulaire : le choix affiché (`kind`) est traduit en champs backend à l'envoi. */
+interface SkillRow {
+  name: string;
+  family: SkillFamily;
+  kind: SkillKind;
+}
 
 export function CreateRequestPage() {
   const navigate = useNavigate();
@@ -22,36 +37,35 @@ export function CreateRequestPage() {
   const [structureId, setStructureId] = useState('');
   const [title, setTitle] = useState('');
   const [numberOfPositions, setNumberOfPositions] = useState(1);
-  const [contractType, setContractType] = useState('CDI');
-  const [urgency, setUrgency] = useState('MEDIUM');
-  const [reason, setReason] = useState('NEW_NEED');
+  const [contractType, setContractType] = useState<ContractType>('CDI');
+  const [urgency, setUrgency] = useState<Urgency>('NORMAL');
+  const [reason, setReason] = useState<RequestReason>('NEW_POSITION');
   const [desiredStartDate, setDesiredStartDate] = useState('');
   const [needSummary, setNeedSummary] = useState('');
   const [responsibilities, setResponsibilities] = useState('');
   const [experienceLevel, setExperienceLevel] = useState('');
   const [requiredEducation, setRequiredEducation] = useState('');
-  const [skills, setSkills] = useState<SkillCreatePayload[]>([
+  const [skills, setSkills] = useState<SkillRow[]>([
     {
       name: '',
       family: 'TECHNICAL',
-      category: 'MUST_HAVE',
-      needed_day_one: true,
-      learnable_after_hiring: false,
-      internal_training: false,
+      kind: 'MUST_HAVE',
     },
   ]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const createMutation = useMutation({
     mutationFn: async (submitImmediately: boolean) => {
-      const cleanedSkills = skills.filter((s) => s.name.trim().length > 0);
+      const cleanedSkills = skills
+        .filter((s) => s.name.trim().length > 0)
+        .map((s) => ({ name: s.name.trim(), family: s.family, ...skillKindToPayload(s.kind) }));
       const created = await requestsApi.createRequest({
         structure_id: structureId,
         title: title.trim(),
         number_of_positions: numberOfPositions,
-        contract_type: contractType || null,
-        urgency: urgency || null,
-        reason: reason || null,
+        contract_type: contractType,
+        urgency,
+        reason,
         desired_start_date: desiredStartDate || null,
         need_summary: needSummary.trim() || null,
         responsibilities: responsibilities.trim() || null,
@@ -84,10 +98,7 @@ export function CreateRequestPage() {
       {
         name: '',
         family: 'TECHNICAL',
-        category: 'MUST_HAVE',
-        needed_day_one: true,
-        learnable_after_hiring: false,
-        internal_training: false,
+        kind: 'MUST_HAVE',
       },
     ]);
   };
@@ -96,7 +107,7 @@ export function CreateRequestPage() {
     setSkills((prev) => prev.filter((_, idx) => idx !== index));
   };
 
-  const handleSkillChange = (index: number, patch: Partial<SkillCreatePayload>) => {
+  const handleSkillChange = (index: number, patch: Partial<SkillRow>) => {
     setSkills((prev) =>
       prev.map((item, idx) => (idx === index ? { ...item, ...patch } : item)),
     );
@@ -196,13 +207,14 @@ export function CreateRequestPage() {
               </label>
               <select
                 value={contractType}
-                onChange={(e) => setContractType(e.target.value)}
+                onChange={(e) => setContractType(e.target.value as ContractType)}
                 className="mt-1.5 h-10 w-full rounded-[var(--doxa-radius-md)] border border-[var(--doxa-border)] bg-white px-3 text-sm outline-none focus:border-[var(--doxa-focus-green)]"
               >
-                <option value="CDI">CDI</option>
-                <option value="CDD">CDD</option>
-                <option value="INTERNSHIP">Internship</option>
-                <option value="FREELANCE">Freelance</option>
+                {CONTRACT_TYPE_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -212,13 +224,14 @@ export function CreateRequestPage() {
               </label>
               <select
                 value={urgency}
-                onChange={(e) => setUrgency(e.target.value)}
+                onChange={(e) => setUrgency(e.target.value as Urgency)}
                 className="mt-1.5 h-10 w-full rounded-[var(--doxa-radius-md)] border border-[var(--doxa-border)] bg-white px-3 text-sm outline-none focus:border-[var(--doxa-focus-green)]"
               >
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="CRITICAL">Critical</option>
+                {URGENCY_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -228,12 +241,14 @@ export function CreateRequestPage() {
               </label>
               <select
                 value={reason}
-                onChange={(e) => setReason(e.target.value)}
+                onChange={(e) => setReason(e.target.value as RequestReason)}
                 className="mt-1.5 h-10 w-full rounded-[var(--doxa-radius-md)] border border-[var(--doxa-border)] bg-white px-3 text-sm outline-none focus:border-[var(--doxa-focus-green)]"
               >
-                <option value="NEW_NEED">New Need / Growth</option>
-                <option value="REPLACEMENT">Replacement</option>
-                <option value="PROJECT">Specific Project</option>
+                {REQUEST_REASON_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -345,13 +360,14 @@ export function CreateRequestPage() {
                   </label>
                   <select
                     value={skill.family}
-                    onChange={(e) => handleSkillChange(idx, { family: e.target.value })}
+                    onChange={(e) => handleSkillChange(idx, { family: e.target.value as SkillFamily })}
                     className="mt-1 h-9 w-full rounded-[var(--doxa-radius-sm)] border border-[var(--doxa-border)] bg-white px-2 text-sm outline-none"
                   >
-                    <option value="TECHNICAL">Technical</option>
-                    <option value="BEHAVIORAL">Behavioral</option>
-                    <option value="DOMAIN">Domain</option>
-                    <option value="LANGUAGE">Language</option>
+                    {SKILL_FAMILY_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -360,20 +376,15 @@ export function CreateRequestPage() {
                     Category
                   </label>
                   <select
-                    value={skill.category}
-                    onChange={(e) => {
-                      const cat = e.target.value;
-                      handleSkillChange(idx, {
-                        category: cat,
-                        needed_day_one: cat === 'MUST_HAVE',
-                        learnable_after_hiring: cat === 'LEARNABLE',
-                      });
-                    }}
+                    value={skill.kind}
+                    onChange={(e) => handleSkillChange(idx, { kind: e.target.value as SkillKind })}
                     className="mt-1 h-9 w-full rounded-[var(--doxa-radius-sm)] border border-[var(--doxa-border)] bg-white px-2 text-sm outline-none"
                   >
-                    <option value="MUST_HAVE">Must-have</option>
-                    <option value="LEARNABLE">Learnable</option>
-                    <option value="NICE_TO_HAVE">Nice-to-have</option>
+                    {SKILL_KIND_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
 

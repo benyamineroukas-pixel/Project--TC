@@ -4,7 +4,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   MANAGER: 'Manager',
   HR: 'HR Director',
   RECRUITER: 'Internal Recruiter',
-  INTERNAL_EVALUATOR: 'Internal Evaluator',
+  INTERNAL_EVALUATOR: 'Evaluation Coordinator',
   OPERATIONAL_EVALUATOR: 'Operational Evaluator',
   CANDIDATE: 'Candidate',
   EMPLOYEE: 'Employee',
@@ -12,12 +12,6 @@ export const ROLE_LABELS: Record<Role, string> = {
 
 export function getDefaultRouteForRole(role: Role): string {
   switch (role) {
-    case 'CANDIDATE':
-    case 'EMPLOYEE':
-      return '/portal';
-    case 'INTERNAL_EVALUATOR':
-    case 'OPERATIONAL_EVALUATOR':
-      return '/interviews';
     case 'MANAGER':
     case 'HR':
     case 'RECRUITER':

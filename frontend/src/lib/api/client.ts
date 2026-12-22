@@ -16,6 +16,20 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * 422 VALIDATION_ERROR : le backend renvoie `details` = [{loc, msg, type}].
+ * On ajoute les champs fautifs au message pour que l'utilisateur sache quoi corriger.
+ */
+function describeValidationDetails(details: unknown): string | null {
+  if (!Array.isArray(details) || details.length === 0) return null;
+  const lines = details.slice(0, 5).map((d) => {
+    const item = d as { loc?: unknown[]; msg?: string };
+    const field = (item.loc ?? []).filter((part) => part !== 'body').join('.');
+    return field ? `${field}: ${item.msg ?? 'invalid'}` : (item.msg ?? 'invalid');
+  });
+  return lines.join(' · ');
+}
+
 type UnauthorizedHandler = () => void;
 let onUnauthorizedCallback: UnauthorizedHandler | null = null;
 
@@ -26,10 +40,12 @@ export function registerUnauthorizedHandler(handler: UnauthorizedHandler) {
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
   skipAuth?: boolean;
+  /** A 401 here is a business error (e.g. wrong current password), not an expired session: do not log out. */
+  keepSessionOn401?: boolean;
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, headers, skipAuth = false, ...rest } = options;
+  const { body, headers, skipAuth = false, keepSessionOn401 = false, ...rest } = options;
 
   const requestHeaders = new Headers(headers);
 
@@ -66,12 +82,14 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   if (!response.ok) {
     const envelope = payload as ApiErrorEnvelope | null;
     const code = envelope?.error?.code ?? 'HTTP_ERROR';
-    const message =
+    const details = envelope?.error?.details;
+    const baseMessage =
       envelope?.error?.message ??
       (response.statusText || `Request failed with status ${response.status}`);
-    const details = envelope?.error?.details;
+    const fieldErrors = code === 'VALIDATION_ERROR' ? describeValidationDetails(details) : null;
+    const message = fieldErrors ? `${baseMessage} — ${fieldErrors}` : baseMessage;
 
-    if (response.status === 401 && !skipAuth && onUnauthorizedCallback) {
+    if (response.status === 401 && !skipAuth && !keepSessionOn401 && onUnauthorizedCallback) {
       onUnauthorizedCallback();
     }
 

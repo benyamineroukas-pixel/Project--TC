@@ -8,14 +8,16 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { RequestStatusBadge, SkillCategoryBadge } from '@/components/ui/Badge';
+import { SKILL_FAMILY_OPTIONS, SKILL_KIND_OPTIONS, skillKindOf, skillKindToPayload } from '@/types/enums';
+import type { SkillFamily, SkillKind } from '@/types/enums';
 
 export function RequestDetailPage() {
   const { requestId } = useParams<{ requestId: string }>();
   const queryClient = useQueryClient();
 
   const [newSkillName, setNewSkillName] = useState('');
-  const [newSkillFamily, setNewSkillFamily] = useState('TECHNICAL');
-  const [newSkillCategory, setNewSkillCategory] = useState('MUST_HAVE');
+  const [newSkillFamily, setNewSkillFamily] = useState<SkillFamily>('TECHNICAL');
+  const [newSkillCategory, setNewSkillCategory] = useState<SkillKind>('MUST_HAVE');
   const [isEditingSummary, setIsEditingSummary] = useState(false);
   const [editSummary, setEditSummary] = useState('');
   const [editResponsibilities, setEditResponsibilities] = useState('');
@@ -62,9 +64,7 @@ export function RequestDetailPage() {
       requestsApi.addSkill(requestId!, {
         name: newSkillName.trim(),
         family: newSkillFamily,
-        category: newSkillCategory,
-        needed_day_one: newSkillCategory === 'MUST_HAVE',
-        learnable_after_hiring: newSkillCategory === 'LEARNABLE',
+        ...skillKindToPayload(newSkillCategory),
       }),
     onSuccess: () => {
       setNewSkillName('');
@@ -284,7 +284,7 @@ export function RequestDetailPage() {
                     <span className="text-sm font-semibold text-[var(--doxa-text-primary)]">
                       {skill.name}
                     </span>
-                    <SkillCategoryBadge category={skill.category} />
+                    <SkillCategoryBadge category={skillKindOf(skill)} />
                   </div>
                   <p className="mt-0.5 text-xs text-[var(--doxa-text-muted)]">
                     Family: {skill.family}
@@ -327,13 +327,14 @@ export function RequestDetailPage() {
               </label>
               <select
                 value={newSkillFamily}
-                onChange={(e) => setNewSkillFamily(e.target.value)}
+                onChange={(e) => setNewSkillFamily(e.target.value as SkillFamily)}
                 className="mt-1 h-9 w-full rounded-[var(--doxa-radius-sm)] border border-[var(--doxa-border)] bg-white px-2 text-sm outline-none"
               >
-                <option value="TECHNICAL">Technical</option>
-                <option value="BEHAVIORAL">Behavioral</option>
-                <option value="DOMAIN">Domain</option>
-                <option value="LANGUAGE">Language</option>
+                {SKILL_FAMILY_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="sm:col-span-2">
@@ -342,12 +343,14 @@ export function RequestDetailPage() {
               </label>
               <select
                 value={newSkillCategory}
-                onChange={(e) => setNewSkillCategory(e.target.value)}
+                onChange={(e) => setNewSkillCategory(e.target.value as SkillKind)}
                 className="mt-1 h-9 w-full rounded-[var(--doxa-radius-sm)] border border-[var(--doxa-border)] bg-white px-2 text-sm outline-none"
               >
-                <option value="MUST_HAVE">Must-have</option>
-                <option value="LEARNABLE">Learnable</option>
-                <option value="NICE_TO_HAVE">Nice-to-have</option>
+                {SKILL_KIND_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="sm:col-span-2">

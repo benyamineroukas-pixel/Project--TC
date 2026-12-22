@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { JobPostingStatus, RequestStatus, SkillCategory } from '@/types/enums';
+import type { JobPostingStatus, RequestStatus, SkillCategory, SkillKind } from '@/types/enums';
 
 type BadgeTone = 'neutral' | 'lime' | 'green' | 'amber' | 'red' | 'blue';
 
@@ -63,7 +63,51 @@ const SKILL_CATEGORY_MAP: Record<string, { label: string; tone: BadgeTone }> = {
   NICE_TO_HAVE: { label: 'Nice-to-have', tone: 'neutral' },
 };
 
-export function SkillCategoryBadge({ category }: { category: SkillCategory }) {
+export function SkillCategoryBadge({ category }: { category: SkillCategory | SkillKind }) {
   const cfg = SKILL_CATEGORY_MAP[category] ?? { label: category, tone: 'neutral' as BadgeTone };
   return <Badge tone={cfg.tone}>{cfg.label}</Badge>;
+}
+
+const APPLICATION_STATUS_MAP: Record<string, { label: string; tone: BadgeTone }> = {
+  RECEIVED: { label: 'Received', tone: 'neutral' },
+  SHORTLISTED: { label: 'Shortlisted', tone: 'blue' },
+  REJECTED: { label: 'Rejected', tone: 'red' },
+  IN_EVALUATION: { label: 'In evaluation', tone: 'amber' },
+  EVALUATED: { label: 'Awaiting HR decision', tone: 'lime' },
+  HIRED: { label: 'Hired', tone: 'green' },
+  NOT_SELECTED: { label: 'Not selected', tone: 'neutral' },
+  WITHDRAWN: { label: 'Withdrawn', tone: 'neutral' },
+};
+
+export function ApplicationStatusBadge({ status }: { status: string }) {
+  const cfg = APPLICATION_STATUS_MAP[status] ?? { label: status, tone: 'neutral' as BadgeTone };
+  return <Badge tone={cfg.tone}>{cfg.label}</Badge>;
+}
+
+const INTERVIEW_STATUS_MAP: Record<string, { label: string; tone: BadgeTone }> = {
+  PROPOSED: { label: 'Proposed', tone: 'blue' },
+  CONFIRMED: { label: 'Confirmed', tone: 'green' },
+  RESCHEDULE_REQUESTED: { label: 'Reschedule requested', tone: 'amber' },
+  COMPLETED: { label: 'Completed', tone: 'neutral' },
+  CANCELLED: { label: 'Cancelled', tone: 'red' },
+};
+
+export function InterviewStatusBadge({ status }: { status: string }) {
+  const cfg = INTERVIEW_STATUS_MAP[status] ?? { label: status, tone: 'neutral' as BadgeTone };
+  return <Badge tone={cfg.tone}>{cfg.label}</Badge>;
+}
+
+export function DecisionTypeBadge({ decision }: { decision: string }) {
+  const tone: BadgeTone = decision === 'HIRE' ? 'green' : decision === 'REJECT' ? 'red' : 'amber';
+  const label = decision === 'NO_HIRE' ? 'No hire' : decision === 'HIRE' ? 'Hire' : 'Reject';
+  return <Badge tone={tone}>{label}</Badge>;
+}
+
+/** Decision is final once the requesting manager approved it (DecisionRead has no is_final). */
+export function DecisionStateBadge({ approvedAt }: { approvedAt: string | null }) {
+  return (
+    <Badge tone={approvedAt ? 'green' : 'amber'}>
+      {approvedAt ? 'Finalized' : 'Pending manager approval'}
+    </Badge>
+  );
 }

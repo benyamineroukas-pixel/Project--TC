@@ -206,3 +206,67 @@ export interface EmployeeRead {
   created_at: string;
   updated_at: string;
 }
+
+/** `GET /decisions` items (DecisionRead): no `is_final` — final = `manager_approved_at` set. */
+export interface DecisionRead {
+  id: string;
+  application_id: string;
+  decided_by: string;
+  decision: DecisionType;
+  reason: string | null;
+  decided_at: string;
+  manager_approved_by: string | null;
+  manager_approved_at: string | null;
+}
+
+export interface CandidateBrief {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+}
+
+/** `GET /applications` items (ApplicationListItem). */
+export interface ApplicationListItem {
+  id: string;
+  candidate_id: string;
+  job_posting_id: string;
+  cv_id: string | null;
+  status: ApplicationStatus;
+  applied_at: string;
+  created_at: string;
+  updated_at: string;
+  candidate?: CandidateBrief | null;
+}
+
+export interface InterviewRead {
+  id: string;
+  application_id: string;
+  scheduled_at: string;
+  location: string | null;
+  status: InterviewStatus;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuditLogRead {
+  id: string;
+  user_id: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  details: unknown;
+  created_at: string;
+}
+
+export interface NotificationRead {
+  id: string;
+  event_type: string;
+  title: string;
+  message: string;
+  related_entity_type: string | null;
+  related_entity_id: string | null;
+  read_at: string | null;
+  created_at: string;
+}

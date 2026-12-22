@@ -116,7 +116,7 @@ export function DecisionDetailPage() {
                 Evaluator Weighted Score
               </p>
               <p className="mt-2 text-2xl font-bold text-[var(--doxa-text-primary)]">
-                {synthesis.evaluator_weighted_score !== null
+                {synthesis.evaluator_weighted_score != null
                   ? `${synthesis.evaluator_weighted_score.toFixed(2)} / 5`
                   : '—'}
               </p>
@@ -126,7 +126,7 @@ export function DecisionDetailPage() {
                 Manager Weighted Score
               </p>
               <p className="mt-2 text-2xl font-bold text-[var(--doxa-text-primary)]">
-                {synthesis.manager_weighted_score !== null
+                {synthesis.manager_weighted_score != null
                   ? `${synthesis.manager_weighted_score.toFixed(2)} / 5`
                   : '—'}
               </p>
@@ -136,7 +136,7 @@ export function DecisionDetailPage() {
                 AI Advisory Match
               </p>
               <p className="mt-2 text-2xl font-bold text-[var(--doxa-text-primary)]">
-                {synthesis.latest_match_score !== null && synthesis.latest_match_score !== undefined
+                {synthesis.latest_match_score != null
                   ? `${synthesis.latest_match_score.toFixed(1)}%`
                   : '—'}
               </p>
@@ -186,16 +186,16 @@ export function DecisionDetailPage() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-[var(--doxa-text-secondary)]">
-                        {c.weight !== null ? `${(c.weight * 100).toFixed(1)}%` : '—'}
+                        {c.weight != null ? `${(c.weight * 100).toFixed(1)}%` : '—'}
                       </td>
                       <td className="px-4 py-3 text-[var(--doxa-text-secondary)]">
-                        {c.evaluator_avg_score !== null ? c.evaluator_avg_score.toFixed(1) : '—'}
+                        {c.evaluator_average != null ? c.evaluator_average.toFixed(1) : '—'}
                       </td>
                       <td className="px-4 py-3 text-[var(--doxa-text-secondary)]">
-                        {c.manager_score !== null ? c.manager_score.toFixed(1) : '—'}
+                        {c.manager_score != null ? c.manager_score.toFixed(1) : '—'}
                       </td>
                       <td className="px-4 py-3">
-                        {c.disagreement ? (
+                        {c.flagged ? (
                           <Badge tone="amber">Disagreement</Badge>
                         ) : (
                           <Badge tone="green">Aligned</Badge>

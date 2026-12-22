@@ -103,8 +103,9 @@ export function DecisionsListPage() {
                       {new Date(dec.decided_at).toLocaleDateString()}
                     </td>
                     <td className="px-5 py-4">
-                      <Badge tone={dec.is_final ? 'green' : 'amber'}>
-                        {dec.is_final ? 'Finalized' : 'Pending Manager'}
+                      {/* GET /decisions returns DecisionRead (no is_final): final = manager approved. */}
+                      <Badge tone={dec.manager_approved_at ? 'green' : 'amber'}>
+                        {dec.manager_approved_at ? 'Finalized' : 'Pending Manager'}
                       </Badge>
                     </td>
                     <td className="px-5 py-4 text-right">
